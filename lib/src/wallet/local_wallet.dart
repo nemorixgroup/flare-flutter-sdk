@@ -9,9 +9,9 @@ import 'package:flare_flutter_sdk/src/network/flare_network.dart';
 import 'package:flare_flutter_sdk/src/network/json_rpc_client.dart';
 import 'package:flare_flutter_sdk/src/network/network_config.dart';
 import 'package:flare_flutter_sdk/src/transactions/eip1559_transaction.dart';
+import 'package:flare_flutter_sdk/src/wallet/flare_wallet.dart';
 import 'package:flare_flutter_sdk/src/wallet/p_chain_address.dart';
 import 'package:flare_flutter_sdk/src/wallet/secp256k1_signer.dart';
-import 'package:flare_flutter_sdk/src/wallet/wallet.dart';
 import 'package:pointycastle/export.dart';
 
 /// Local key wallet for desktop/CLI use cases.
@@ -46,7 +46,7 @@ import 'package:pointycastle/export.dart';
 ///
 /// See the official network reference:
 /// https://dev.flare.network/network/overview
-class LocalWallet implements Wallet {
+class LocalWallet implements FlareWallet {
   LocalWallet._(
     this._privateKey,
     this._compressedPublicKey,

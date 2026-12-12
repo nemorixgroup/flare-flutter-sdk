@@ -13,7 +13,7 @@ import 'm1/network_configuration_example.dart';
 /// GitHub:
 /// https://github.com/nemorixgroup/flare-flutter-sdk/tree/main/example
 Future<void> main() async {
-  // ---- M1: Foundation & Wallet ----
+  // ---- M1: Foundation & FlareWallet ----
   await runNetworkConfigurationExample();
   await runContractRegistryClientExample();
   await runLocalWalletExample();

@@ -6,6 +6,75 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/)
 (with `-dev` pre-release tags before v1.0.0).
 
+## 0.0.7-dev
+
+### Added
+
+- `WalletConnectController`: a `FlareWallet` backed by the user's external
+  wallet app through WalletConnect (Reown). It offers `connect()` (returns
+  the pairing URI), `restoreSession()`, `disconnect()`, `getAddress()`,
+  `getBalance()` (read from the public RPC endpoint), `signTransaction()`
+  (`eth_signTransaction`) and `sendTransaction()` (`eth_sendTransaction`).
+- `ReownWalletConnectTransport`: adapter over Reown's sign client, with
+  `create()` to build it from a Reown project ID.
+- `WalletConnectTransport`, `WalletConnectMetadata`, `WalletConnectSession`
+  and `WalletConnectPairing`: the small contract between the controller and
+  the transport.
+- New opt-in entry point `package:flare_flutter_sdk/walletconnect.dart`.
+- Internal `HexQuantity` helper for JSON-RPC hex quantities.
+- 39 new tests (155 in total).
+
+### Changed
+
+- The `Wallet` interface is now `FlareWallet` (`flare_wallet.dart`), so it no
+  longer clashes with the `Wallet` class exported by `web3dart`. This breaks
+  the development API only; nothing was published yet.
+- `WalletConnectController` is no longer exported by
+  `package:flare_flutter_sdk/flare_flutter_sdk.dart`.
+- `reown_walletkit` (the wallet side of WalletConnect) was replaced by
+  `reown_sign` (the dApp side) and `reown_core`.
+
+### Design Decisions
+
+- WalletConnect lives in its own entry point because Reown depends on
+  Flutter. Importing it from the main library would stop every example from
+  compiling with `dart run`. The core of the SDK stays pure Dart.
+- The controller talks to a `WalletConnectTransport` interface instead of
+  Reown directly, so every test runs with a fake and never opens a network
+  connection.
+- The chain is requested as `eip155:<chainId>` (14, 19, 114 or 16) through
+  `optionalNamespaces`, because `requiredNamespaces` is deprecated in
+  `reown_sign`.
+- `sendTransaction()` exists only on `WalletConnectController`, not on
+  `FlareWallet`. Sending and fee estimation belong to M2.
+- `getBalance()` uses the network's public RPC endpoint, because a remote
+  wallet does not report balances.
+- Transactions are sent to the wallet with every number as a hex quantity
+  and the call data in a `data` field, as in the WalletConnect examples.
+- Failures from Reown are reported as `FlareException`.
+
+### Known Limitations
+
+- Not verified against a real wallet app yet. The Reown adapter has no unit
+  tests, because it needs a live relay and a wallet; it is excluded from
+  coverage.
+- Not every wallet supports `eth_signTransaction`, and whether wallets accept
+  the EIP-1559 fields in a WalletConnect request is unverified.
+- Sessions are not watched for remote deletion: `isConnected` can stay `true`
+  until the next request fails. Call `restoreSession()` to resynchronize.
+- `reown_sign` stays on 1.3.x because later versions require
+  `pointycastle ^4`, which `bip32` does not support yet.
+- The WalletConnect entry point needs a Flutter app and does not run with
+  `dart run`.
+- No nonce or fee estimation yet (M2).
+
+### Status
+
+- Phase M1 (Foundation & Wallet) in progress: local wallet, P-Chain address,
+  transaction signing and WalletConnect completed.  
+- Not ready for production use.  
+- Next: `FlareClient` facade (`0.1.0-dev`).  
+
 ## 0.0.6-dev
 
 M1 in progress: local transaction signing implemented and verified

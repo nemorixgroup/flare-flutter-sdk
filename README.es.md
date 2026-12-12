@@ -52,7 +52,7 @@ documentada en [docs-sdk/](https://github.com/nemorixgroup/Flare-Knowledge-Base/
 ```yaml
 # pubspec.yaml
 dependencies:
-  flare_flutter_sdk: ^0.0.6-dev
+  flare_flutter_sdk: ^0.0.7-dev
 ```
 
 ```bash
@@ -115,6 +115,34 @@ Future<void> main() async {
   );
   print('Signed transaction: $rawTx');
   ```
+
+### WalletConnect (opcional)
+
+Permite que el usuario apruebe con su propia app de wallet en lugar de
+guardar una clave en tu app. Necesita una app Flutter y un project ID
+gratuito de https://dashboard.reown.com. Vive en su propio punto de entrada:
+
+```dart
+import 'package:flare_flutter_sdk/flare_flutter_sdk.dart';
+import 'package:flare_flutter_sdk/walletconnect.dart';
+
+final transport = await ReownWalletConnectTransport.create(
+  projectId: 'TU_PROJECT_ID_DE_REOWN',
+  metadata: const WalletConnectMetadata(
+    name: 'Mi app',
+    description: 'Usa Flare Network',
+  ),
+);
+final controller = WalletConnectController(
+  network: FlareNetwork.coston2,
+  transport: transport,
+);
+
+final pairing = await controller.connect();
+print(pairing.uri); // muéstralo como QR o ábrelo como deep link
+await pairing.session; // se completa cuando el usuario aprueba
+print(await controller.getAddress());
+```
 
 > El ejemplo de arriba corre hoy contra Coston2. El envío de transacciones,
 > WalletConnect, FTSO, y FAssets siguen en progreso.

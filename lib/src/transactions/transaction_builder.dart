@@ -1,4 +1,4 @@
-import 'package:flare_flutter_sdk/src/wallet/wallet.dart';
+import 'package:flare_flutter_sdk/src/wallet/flare_wallet.dart';
 
 /// Builds and sends native / ERC-20 transfers and generic contract calls.
 class TransactionBuilder {
@@ -6,7 +6,7 @@ class TransactionBuilder {
   TransactionBuilder(this.wallet);
 
   /// The wallet used to sign transactions built by this class.
-  final Wallet wallet;
+  final FlareWallet wallet;
 
   /// Sends a native FLR transfer of [amount] to [to].
   Future<String> sendNativeTransfer({
